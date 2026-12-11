@@ -4,8 +4,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-4k-192.png">
 <link rel="apple-touch-icon" href="../icon-4k-apple-180.png">
-<meta name="theme-color" content="#354a5f"><title>Defeitos de Malha | Quatro K</title>
-<link rel="stylesheet" href="style.css?v=2">
+<meta name="theme-color" content="#354a5f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Defeitos"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Defeitos de Malha | Quatro K</title>
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <!-- Shell bar -->
@@ -48,13 +48,29 @@
     <p class="muted">Informe a OP e a partida para listar os rolos e indicar os defeitos de cada RG.</p>
   </section>
 
-  <section class="filterbar">
-    <form id="searchForm">
-      <label><span>Ordem de Produção (OP) <i>*</i></span><input id="op" inputmode="numeric" autocomplete="off" placeholder="Ex.: 012345" required></label>
-      <label><span>Partida</span><input id="partida" autocomplete="off" placeholder="Ex.: 001"></label>
-      <label class="check"><input id="onlyWeight" type="checkbox" checked> Só rolos com peso</label>
-      <div class="fb-actions"><button class="btn emph" type="submit" id="searchBtn">Ir</button><button class="btn trans" type="button" id="clearBtn">Limpar</button></div>
+  <section class="search-hero">
+    <div class="sh-head">
+      <div class="sh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2.5"/></svg></div>
+      <div><h2>Buscar rolos da malha</h2><p>Digite a OP e a partida. Aparecem todos os RGs para indicar os defeitos.</p></div>
+    </div>
+    <form id="searchForm" class="sh-form" autocomplete="off">
+      <div class="sf">
+        <label for="op"><span class="hide-m">Ordem de Produção (</span>OP<span class="hide-m">)</span> <i>*</i></label>
+        <div class="inwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+          <input id="op" inputmode="numeric" enterkeyhint="next" placeholder="Ex.: 012345" required></div>
+      </div>
+      <div class="sf">
+        <label for="partida">Partida</label>
+        <div class="inwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l3 5-8 11L4 9z"/><path d="M4 9h16"/></svg>
+          <input id="partida" enterkeyhint="search" placeholder="Ex.: 001"></div>
+      </div>
+      <div class="sf-opts">
+        <label class="switch"><input id="onlyWeight" type="checkbox" checked><span class="sw"></span><span>Só rolos com peso</span></label>
+        <button class="btn trans small" type="button" id="clearBtn">Limpar</button>
+      </div>
+      <button class="btn emph big" type="submit" id="searchBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar rolos</span></button>
     </form>
+    <div id="recent" class="recent hidden"></div>
   </section>
 
   <section id="resultView" class="hidden">
@@ -83,6 +99,7 @@
 </main>
 
 <!-- Popover de seleção múltipla de defeitos -->
+<div id="popBack" class="pop-back hidden"></div>
 <div id="pop" class="pop hidden" role="dialog" aria-label="Defeitos">
   <div class="pop-head"><b id="popTitle">Defeitos</b><button type="button" class="strip-x" id="popClose" aria-label="Fechar">×</button></div>
   <div id="popList" class="pop-list"></div>
@@ -106,7 +123,7 @@
 
 <footer class="footbar hidden" id="footbar"><span id="footText"></span><button id="retryBtn" class="btn hidden" type="button">Enviar agora</button></footer>
 
-<script src="../config.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="../config.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

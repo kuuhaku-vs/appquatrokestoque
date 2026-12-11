@@ -9,8 +9,7 @@ Página: https://kuuhaku-vs.github.io/appquatrokestoque/defeitos/
   Sem internet, fica guardado no aparelho e é enviado sozinho depois.
 
 ## Ligar a planilha (uma vez)
-Siga o passo a passo no topo de `PLANILHA_DEFEITOS_Code.gs`. Depois coloque o URL em `defeitosUrl` no `config.js`
-(ou cole em ⚙ Planilha no site) e informe o código da equipe.
+Siga o passo a passo no topo de `PLANILHA_DEFEITOS_Code.gs`. Já está configurada no `config.js` (`defeitosUrl` e `defeitosChave`), valendo para todos os aparelhos.
 - **Exportar planilha** gera um CSV (abre no Excel) com tudo o que foi indicado.
 - Usa o mesmo `config.js` e o mesmo login do NOVA (quem já entrou no NOVA neste aparelho entra direto).
 

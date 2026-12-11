@@ -128,7 +128,7 @@ function setMark(roll, defeitos, outros, obs) {
 
 /* ---- Planilha Google (Apps Script, mesmo jeito das Pastas do NOVA) ---- */
 const sheetUrl = () => String(CFG.defeitosUrl || LS.get('defeitos_url', '') || '').trim();
-const sheetKey = () => String(LS.get('defeitos_key', '') || LS.get('nova_pastas_key', '') || '');
+const sheetKey = () => String(LS.get('defeitos_key', '') || CFG.defeitosChave || LS.get('nova_pastas_key', '') || '');
 const sheetOn = () => !!(sheetUrl() && sheetKey());
 async function remote(action, data = {}, url = sheetUrl(), key = sheetKey()) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
@@ -201,7 +201,9 @@ function showApp() {
   ['avatar', 'sheetBtn'].forEach(id => $(id).classList.remove('hidden'));
   $('avatar').textContent = a.username.slice(0, 2).toUpperCase(); $('avatar').title = `${a.username} — clique para sair`;
   syncStatus(); scheduleSync(100);
-  $('op').focus();
+  if (sheetOn()) remote('ping').catch(e => { lastSyncErr = e.message; syncStatus(); message(`Planilha Google: ${e.message}`, 'error'); });
+  renderRecent();
+  if (!mobile()) $('op').focus();
 }
 
 $('loginForm').addEventListener('submit', async e => {
@@ -314,11 +316,14 @@ function openPop(anchor, title, s, cb) {
   const outrosRow = () => $('popOutrosRow').classList.toggle('hidden', !list.querySelector('input[value="OUTROS"]:checked'));
   outrosRow();
   const pop = $('pop'); pop.classList.remove('hidden');
+  if (mobile()) { $('popBack').classList.remove('hidden'); pop.style.top = pop.style.left = ''; return; }
   const r = anchor.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
   let top = r.bottom + 4; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 4);
   pop.style.top = top + 'px'; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
 }
-function closePop() { $('pop').classList.add('hidden'); popCb = null; }
+const mobile = () => matchMedia('(max-width:760px)').matches;
+function closePop() { $('pop').classList.add('hidden'); $('popBack').classList.add('hidden'); popCb = null; }
+$('popBack').addEventListener('click', closePop);
 $('popClose').addEventListener('click', closePop);
 $('popClear').addEventListener('click', () => $('popList').querySelectorAll('input').forEach(x => { x.checked = false; }));
 $('popOk').addEventListener('click', () => {
@@ -341,15 +346,34 @@ $('searchForm').addEventListener('submit', async e => {
   e.preventDefault(); message(''); closePop();
   const op = clean($('op').value), partida = clean($('partida').value);
   if (op.length < 3) return message('Digite pelo menos 3 caracteres da OP.', 'error');
-  const btn = $('searchBtn'); btn.disabled = true; btn.textContent = 'Buscando…';
+  const btn = $('searchBtn'); btn.disabled = true; btn.querySelector('span').textContent = 'Buscando…';
   try {
     current = await searchRolls(op, partida, $('onlyWeight').checked);
     await pullFromSheet(current);
     $('resultView').classList.remove('hidden');
-    render();
+    render(); addRecent(op, partida);
+    if (mobile()) $('resultView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.activeElement && document.activeElement.blur && document.activeElement.blur();
   } catch (x) { message(x.message, 'error'); }
-  finally { btn.disabled = false; btn.textContent = 'Ir'; }
+  finally { btn.disabled = false; btn.querySelector('span').textContent = 'Buscar rolos'; }
 });
+const REC_KEY = 'defeitos_recentes_v1';
+function addRecent(op, partida) {
+  const l = LS.get(REC_KEY, []).filter(x => !(x.op === op && x.partida === partida));
+  l.unshift({ op, partida }); LS.set(REC_KEY, l.slice(0, 6)); renderRecent();
+}
+function renderRecent() {
+  const box = $('recent'), l = LS.get(REC_KEY, []); box.textContent = '';
+  box.classList.toggle('hidden', !l.length); if (!l.length) return;
+  const t = document.createElement('span'); t.textContent = 'Recentes:'; box.append(t);
+  l.forEach(x => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip';
+    c.append(`OP ${x.op}`); if (x.partida) { const sm = document.createElement('small'); sm.textContent = ` · P ${x.partida}`; c.append(sm); }
+    c.addEventListener('click', () => { $('op').value = x.op; $('partida').value = x.partida || ''; $('searchForm').requestSubmit(); });
+    box.append(c);
+  });
+}
+$('op').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('partida').focus(); } });
 $('clearBtn').addEventListener('click', () => { $('op').value = ''; $('partida').value = ''; current = []; $('resultView').classList.add('hidden'); message(''); $('op').focus(); });
 
 $('exportBtn').addEventListener('click', () => {
@@ -366,7 +390,7 @@ $('exportBtn').addEventListener('click', () => {
 $('sheetBtn').addEventListener('click', () => {
   $('dlgUrlRow').classList.toggle('hidden', !!CFG.defeitosUrl);
   $('dlgUrl').value = sheetUrl(); $('dlgKey').value = sheetKey();
-  $('dlgStatus').textContent = sheetOn() ? 'Conectada.' : 'Não conectada.';
+  $('dlgStatus').textContent = sheetOn() ? 'Conectada' + (CFG.defeitosUrl && CFG.defeitosChave ? ' (configurada para todos os aparelhos).' : '.') : 'Não conectada.';
   $('dlg').classList.remove('hidden');
 });
 $('dlgCancel').addEventListener('click', () => $('dlg').classList.add('hidden'));

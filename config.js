@@ -12,5 +12,8 @@ window.NOVA_CONFIG = {
   armazensPadrao: ['01', '93', '98'],
   // pastasUrl: "URL do app da Web" da Planilha Google das pastas compartilhadas (Apps Script).
   //   O código da equipe NÃO fica aqui: cada aparelho digita uma vez em Pastas.
-  pastasUrl: 'https://script.google.com/macros/s/AKfycbyHBouPxpAfFQeOYGLMdvaqpvRF7XhZSJxCqeY13T_zXFauD8SS_DCGdPQt0hQpfw/exec'
+  pastasUrl: 'https://script.google.com/macros/s/AKfycbyHBouPxpAfFQeOYGLMdvaqpvRF7XhZSJxCqeY13T_zXFauD8SS_DCGdPQt0hQpfw/exec',
+  // Site de Defeitos de Malha (pasta defeitos/): "URL do app da Web" da Planilha Google dos defeitos e o código da equipe.
+  defeitosUrl: 'https://script.google.com/macros/s/AKfycbzWX_z2OZlzIRQym7luoY0ebC25oGUGiQB2KZNWMdlcuPDs_XZcGwmhSV_ZjYyByr6r/exec',
+  defeitosChave: '00'
 };
