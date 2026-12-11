@@ -14,6 +14,6 @@ window.NOVA_CONFIG = {
   //   O código da equipe NÃO fica aqui: cada aparelho digita uma vez em Pastas.
   pastasUrl: 'https://script.google.com/macros/s/AKfycbyHBouPxpAfFQeOYGLMdvaqpvRF7XhZSJxCqeY13T_zXFauD8SS_DCGdPQt0hQpfw/exec',
   // Site de Defeitos de Malha (pasta defeitos/): "URL do app da Web" da Planilha Google dos defeitos e o código da equipe.
-  defeitosUrl: 'https://script.google.com/macros/s/AKfycbzWX_z2OZlzIRQym7luoY0ebC25oGUGiQB2KZNWMdlcuPDs_XZcGwmhSV_ZjYyByr6r/exec',
+  defeitosUrl: 'https://script.google.com/macros/s/AKfycbySiIq470VgF7dUHP7ULcuem-gdn_iKVrUxFeqX98Gzuvq-3xxYKHvt7-HGODL-FSRE/exec',
   defeitosChave: '00'
 };

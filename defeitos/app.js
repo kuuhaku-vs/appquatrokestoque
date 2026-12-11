@@ -134,7 +134,7 @@ async function remote(action, data = {}, url = sheetUrl(), key = sheetKey()) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
   let r;
   try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, key, user: (loadAuth() || {}).username || '', ...data }), redirect: 'follow', cache: 'no-store', signal: ctl.signal }); }
-  catch (e) { throw err(e.name === 'AbortError' ? 'A planilha não respondeu em 30 segundos.' : 'Sem conexão com a planilha.'); }
+  catch (e) { throw err(e.name === 'AbortError' ? 'A planilha não respondeu em 30 segundos.' : (navigator.onLine === false ? 'Sem internet no aparelho.' : 'A planilha não deixou o site entrar. No Apps Script, confira em Implantar → Gerenciar implantações: tipo App da Web, Executar como “Eu” e Quem pode acessar “Qualquer pessoa”.')); }
   finally { clearTimeout(t); }
   let j; try { j = await r.json(); } catch { throw err('A planilha respondeu de um jeito inesperado. Confira o URL do app da Web.'); }
   if (!j || !j.ok) throw err((j && j.error) || 'Falha ao falar com a planilha.');
