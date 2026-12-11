@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-4k-192.png">
+<link rel="apple-touch-icon" href="../icon-4k-apple-180.png">
+<meta name="theme-color" content="#06195a"><title>Defeitos de Malha | Quatro K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="../icon-4k-192.png" alt=""><span><strong>Defeitos de Malha</strong><small>Grupo Quatro K · Protheus</small></span></div>
+  <div class="user"><span id="userName"></span><button id="logoutBtn" class="ghost hidden" type="button">Sair</button></div>
+</header>
+
+<div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
+
+<!-- LOGIN -->
+<section id="loginView" class="card narrow hidden">
+  <h1>Entrar no Protheus</h1>
+  <p class="muted">Use o mesmo usuário e senha do Protheus (os mesmos do NOVA).</p>
+  <form id="loginForm" autocomplete="on">
+    <label id="apiRow" class="hidden">Endereço do Protheus (REST)<input id="apiUrl" type="url" placeholder="https://…/rest"></label>
+    <label>Usuário<input id="username" autocomplete="username" required></label>
+    <label>Senha<input id="password" type="password" autocomplete="current-password" required></label>
+    <label class="check"><input id="remember" type="checkbox" checked> Mantenha-me conectado (30 dias)</label>
+    <button class="primary" type="submit" id="loginBtn">Entrar</button>
+  </form>
+</section>
+
+<!-- CONSULTA -->
+<main id="appView" class="hidden">
+  <section class="card">
+    <form id="searchForm" class="search">
+      <label>OP<input id="op" inputmode="numeric" autocomplete="off" placeholder="Ex.: 012345" required></label>
+      <label>Partida<input id="partida" autocomplete="off" placeholder="Ex.: 001"></label>
+      <label class="check inline"><input id="onlyWeight" type="checkbox" checked> Só rolos com peso</label>
+      <button class="primary" type="submit" id="searchBtn">Buscar rolos</button>
+    </form>
+  </section>
+
+  <section id="resultCard" class="card hidden">
+    <div class="res-head">
+      <div><h2 id="resTitle"></h2><p id="resSub" class="muted"></p></div>
+      <div class="actions">
+        <label class="bulk">Aplicar a todos
+          <select id="bulkDefect"><option value="">—</option></select>
+        </label>
+        <button id="exportBtn" class="ghost" type="button">⬇ Exportar planilha</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>RG</th><th class="num">Peso (kg)</th><th>Código do produto</th><th>Cor</th><th>Defeito</th><th>Observação</th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td id="totRolls"></td><td id="totWeight" class="num"></td><td colspan="4" id="totDefects" class="muted"></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="muted small">Os defeitos ficam salvos neste aparelho automaticamente. Use “Exportar planilha” para mandar para alguém.</p>
+  </section>
+</main>
+
+<script src="../config.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

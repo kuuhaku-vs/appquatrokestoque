@@ -1,0 +1,13 @@
+# Defeitos de Malha
+
+Página: https://kuuhaku-vs.github.io/appquatrokestoque/defeitos/
+
+- Digite a **OP** e a **partida** → o site consulta o Protheus (SZ5, mesma genericQuery do NOVA) e lista cada rolo:
+  **RG**, **peso** (Z5_PESOATU), **código do produto** e **cor**.
+- Na coluna **Defeito** escolha o defeito de cada rolo (ou use "Aplicar a todos"). Fica salvo neste aparelho.
+- **Exportar planilha** gera um CSV (abre no Excel) com tudo o que foi indicado.
+- Usa o mesmo `config.js` e o mesmo login do NOVA (quem já entrou no NOVA neste aparelho entra direto).
+
+## Ajustes no config.js (opcionais)
+- `campoCor: 'B1_XXXX'` — campo do SB1 com a cor. Sem ele, a coluna Cor mostra a descrição do produto (B1_DESC).
+- `defeitos: ['SEM DEFEITO', 'BARRAMENTO', ...]` — lista de defeitos da coluna.
