@@ -411,5 +411,119 @@ $('retryBtn').addEventListener('click', () => { lastSyncErr = ''; flush(); });
 addEventListener('online', () => scheduleSync(200));
 setInterval(() => { if (Object.keys(LS.get(PEND_KEY, {})).length) flush(); }, 60000);
 
+/* ---------------- aba: rolos com defeito ---------------- */
+function option(sel, value, label) { const o = document.createElement('option'); o.value = value; o.textContent = label; sel.append(o); }
+let listRows = [], listLoaded = false, listLoading = false;
+function parseDate(t) {
+  const m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\D+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)).getTime() : 0;
+}
+function fromSheet(x) {
+  const d = parseDefText(x.defeito);
+  return { rg: String(x.rg || '').toUpperCase(), produto: x.produto || '', cor: x.cor || '', op: x.op || '', partida: x.partida || '', peso: num(x.peso),
+    defeitos: d.defeitos, outros: d.outros, obs: x.observacao || '', usuario: x.usuario || '', data: x.data_hora || x.data || '' };
+}
+async function loadList(force) {
+  if (listLoading || (listLoaded && !force)) return renderList();
+  listLoading = true; $('lReload').disabled = true; $('lReload').textContent = 'Carregando…';
+  const byRg = new Map();
+  try {
+    if (sheetOn()) {
+      let rows;
+      try { rows = (await remote('listAll')).rows || []; }
+      catch (e) {
+        if (!/desconhecida/i.test(e.message)) throw e;
+        // script antigo (sem listAll): lê por OP começando com 0–9
+        rows = [];
+        for (const d of '0123456789') rows.push(...((await remote('list', { op: d })).rows || []));
+      }
+      rows.forEach(x => { const r = fromSheet(x); if (r.rg) byRg.set(r.rg, r); });
+    } else {
+      Object.values(marks()).forEach(r => byRg.set(r.rg, { ...r, produto: r.produto, obs: r.obs || '' }));
+      message('Planilha não conectada: mostrando só o que foi indicado neste aparelho.', 'error');
+    }
+    // o que ainda está pendente neste aparelho vale mais que a planilha
+    Object.values(LS.get(PEND_KEY, {})).forEach(x => { const r = fromSheet(x); if (!x.defeito && !x.observacao) byRg.delete(r.rg); else byRg.set(r.rg, r); });
+    listRows = [...byRg.values()].filter(isBad).sort((a, b) => parseDate(b.data) - parseDate(a.data));
+    listLoaded = true;
+  } catch (e) { message(`Não foi possível carregar os rolos com defeito: ${e.message}`, 'error'); }
+  finally { listLoading = false; $('lReload').disabled = false; $('lReload').textContent = '↻ Atualizar'; }
+  fillDefFilter(); renderList();
+}
+function fillDefFilter() {
+  const sel = $('lDef'), cur = sel.value, all = new Set(DEFECTS.filter(d => d !== OK_LABEL));
+  listRows.forEach(r => r.defeitos.forEach(d => d !== OK_LABEL && all.add(d)));
+  sel.textContent = ''; option(sel, '', 'Todos os defeitos'); [...all].forEach(d => option(sel, d, d)); sel.value = cur;
+}
+const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+function filteredList() {
+  const q = norm($('lQ').value).trim(), def = $('lDef').value, days = +$('lPer').value;
+  const since = days ? new Date(new Date().setHours(0, 0, 0, 0) - (days - 1) * 864e5).getTime() : 0;
+  return listRows.filter(r => (!def || r.defeitos.includes(def)) && (!since || parseDate(r.data) >= since)
+    && (!q || q.split(/\s+/).every(w => norm([r.rg, r.op, r.partida, r.produto, r.cor, defText(r), r.obs, r.usuario].join(' ')).includes(w))));
+}
+function renderList() {
+  const rows = filteredList(), tb = $('lRows'); tb.textContent = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr'); tr.className = 'bad';
+    const td = (text, cls, label) => { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; if (label) c.dataset.l = label; tr.append(c); return c; };
+    td(r.data || '—', 'dt'); td(r.rg, 'rg'); td(r.op, 'l-op', 'OP'); td(r.partida || '—', 'l-pt', 'Partida');
+    td(r.produto, 'code'); td(r.cor || '—', 'cor'); td(kg(r.peso), 'num');
+    const c = td('', 'l-tok'); const box = document.createElement('div'); box.className = 'tokens'; tokens(box, r); c.append(box);
+    td(r.obs || '', 'l-obs'); td(r.usuario || '', 'l-user', 'Por');
+    tb.append(tr);
+  });
+  $('lEmpty').classList.toggle('hidden', rows.length > 0);
+  const w = rows.reduce((t, r) => t + r.peso, 0), cnt = {};
+  rows.forEach(r => r.defeitos.forEach(d => { if (d !== OK_LABEL) cnt[d] = (cnt[d] || 0) + 1; }));
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  $('lkRolls').textContent = rows.length; $('lkW').textContent = kg(w);
+  $('lkOps').textContent = new Set(rows.map(r => r.op)).size;
+  $('lkTop').textContent = top ? `${top[0]} (${top[1]})` : '—';
+  $('lTitle').textContent = `Rolos com defeito (${rows.length})`;
+  $('lSub').textContent = rows.length === listRows.length ? 'Mais recentes primeiro' : `Filtrados de ${listRows.length}`;
+  const b = $('tabCount'); b.textContent = listRows.length; b.classList.toggle('hidden', !listRows.length);
+}
+['lQ', 'lDef', 'lPer'].forEach(id => $(id).addEventListener('input', renderList));
+$('lReload').addEventListener('click', () => loadList(true));
+
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Não foi possível carregar o gerador de Excel.')); document.head.append(s); }); }
+$('lExport').addEventListener('click', async () => {
+  const rows = filteredList();
+  if (!rows.length) return message('Não há rolos para exportar com esses filtros.', 'error');
+  const btn = $('lExport'); btn.disabled = true;
+  const data = rows.map(r => ({ 'Data': r.data, 'RG': r.rg, 'OP': r.op, 'Partida': r.partida, 'Produto': r.produto, 'Cor': r.cor, 'Peso (kg)': Math.round(r.peso * 100) / 100,
+    'Defeitos': defText(r), 'Observação': r.obs, 'Usuário': r.usuario }));
+  const stamp = new Date().toISOString().slice(0, 10);
+  try {
+    if (!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    const ws = XLSX.utils.json_to_sheet(data);
+    ws['!cols'] = [18, 12, 14, 9, 16, 34, 10, 34, 30, 12].map(w => ({ wch: w }));
+    ws['!autofilter'] = { ref: ws['!ref'] };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Rolos com defeito');
+    // resumo por defeito
+    const cnt = {}; rows.forEach(r => r.defeitos.forEach(d => { if (d === OK_LABEL) return; const c = cnt[d] = cnt[d] || { 'Defeito': d, 'Rolos': 0, 'Peso (kg)': 0 }; c['Rolos']++; c['Peso (kg)'] = Math.round((c['Peso (kg)'] + r.peso) * 100) / 100; }));
+    const ws2 = XLSX.utils.json_to_sheet(Object.values(cnt).sort((a, b) => b['Rolos'] - a['Rolos'])); ws2['!cols'] = [{ wch: 24 }, { wch: 8 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, ws2, 'Resumo por defeito');
+    XLSX.writeFile(wb, `ROLOS_COM_DEFEITO_${stamp}.xlsx`);
+  } catch (e) {
+    // sem internet para o gerador: CSV (abre no Excel)
+    const esc = v => /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+    const head = Object.keys(data[0]);
+    const csv = [head.join(';'), ...data.map(o => head.map(h => esc(typeof o[h] === 'number' ? String(o[h]).replace('.', ',') : o[h] ?? '')).join(';'))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+    a.download = `ROLOS_COM_DEFEITO_${stamp}.csv`; document.body.append(a); a.click(); a.remove();
+    message('Gerado em CSV (abre no Excel), porque o gerador de .xlsx não carregou.', 'error');
+  } finally { btn.disabled = false; }
+});
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  const lista = t.dataset.tab === 'lista';
+  $('tab-indicar').classList.toggle('hidden', lista); $('tab-lista').classList.toggle('hidden', !lista);
+  closePop(); scrollTo(0, 0);
+  if (lista) { flush(); loadList(true); }
+}));
+
 loadAuth() ? showApp() : showLogin();
 })();

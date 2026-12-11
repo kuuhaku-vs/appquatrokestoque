@@ -39,6 +39,7 @@ function handle_(b) {
     const a = String(b.action || 'ping');
     if (a === 'ping') return out_({ ok: true, sheet: SpreadsheetApp.getActive().getName() });
     if (a === 'list') return out_({ ok: true, rows: list_(b.rgs, b.op) });
+    if (a === 'listAll') return out_({ ok: true, rows: rows_(sheet_(SH_D, HD), HD.length).filter(x => x[0]).map(obj_) });
     if (a === 'save') {
       const lock = LockService.getScriptLock();
       lock.waitLock(20000);

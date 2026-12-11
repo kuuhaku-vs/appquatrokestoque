@@ -8,6 +8,8 @@ Página: https://kuuhaku-vs.github.io/appquatrokestoque/defeitos/
 - Tudo é gravado na **Planilha Google** (aba Defeitos = situação atual de cada RG; aba Histórico = toda alteração).
   Sem internet, fica guardado no aparelho e é enviado sozinho depois.
 
+- Aba **Rolos com defeito**: todos os rolos com defeito da planilha, com busca, filtro por defeito e data, e **Exportar Excel** (.xlsx com a lista e um resumo por defeito).
+
 ## Ligar a planilha (uma vez)
 Siga o passo a passo no topo de `PLANILHA_DEFEITOS_Code.gs`. Já está configurada no `config.js` (`defeitosUrl` e `defeitosChave`), valendo para todos os aparelhos.
 - **Exportar planilha** gera um CSV (abre no Excel) com tudo o que foi indicado.

@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-4k-192.png">
 <link rel="apple-touch-icon" href="../icon-4k-apple-180.png">
 <meta name="theme-color" content="#354a5f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Defeitos"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Defeitos de Malha | Quatro K</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <!-- Shell bar -->
@@ -42,6 +42,11 @@
 
 <!-- APP -->
 <main id="appView" class="hidden">
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab on" data-tab="indicar" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/></svg><span>Indicar defeitos</span></button>
+    <button type="button" class="tab" data-tab="lista" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><span>Rolos com defeito</span><b id="tabCount" class="badge hidden"></b></button>
+  </nav>
+  <div id="tab-indicar">
   <section class="page-head">
     <div class="crumbs">Qualidade › Revisão</div>
     <h1>Indicação de Defeitos</h1>
@@ -96,6 +101,39 @@
       <div id="empty" class="empty hidden">Nenhum rolo encontrado para essa OP/partida.</div>
     </div>
   </section>
+  </div>
+
+  <!-- ABA: todos os rolos com defeito (da Planilha Google) -->
+  <div id="tab-lista" class="hidden">
+    <section class="page-head">
+      <div class="crumbs">Qualidade › Relatórios</div>
+      <h1>Rolos com defeito</h1>
+      <p class="muted">Todos os rolos com defeito gravados na planilha, de todos os aparelhos.</p>
+    </section>
+    <section class="panel lf">
+      <div class="lf-row">
+        <div class="inwrap lf-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="lQ" type="search" placeholder="Buscar RG, OP, partida, produto, cor…"></div>
+        <select id="lDef"><option value="">Todos os defeitos</option></select>
+        <select id="lPer"><option value="">Qualquer data</option><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
+        <button id="lReload" class="btn" type="button">↻ Atualizar</button>
+        <button id="lExport" class="btn emph" type="button">⬇ Exportar Excel</button>
+      </div>
+    </section>
+    <div class="kpis">
+      <div class="kpi neg"><span>Rolos com defeito</span><b id="lkRolls">0</b></div>
+      <div class="kpi neg"><span>Peso (kg)</span><b id="lkW">0,00</b></div>
+      <div class="kpi"><span>OPs</span><b id="lkOps">0</b></div>
+      <div class="kpi"><span>Defeito mais comum</span><b id="lkTop" class="kpi-txt">—</b></div>
+    </div>
+    <div class="panel">
+      <div class="toolbar"><div><h2 id="lTitle">Rolos</h2><span id="lSub" class="muted small"></span></div></div>
+      <table class="tbl ltbl">
+        <thead><tr><th>Data</th><th>RG</th><th>OP</th><th>Partida</th><th>Produto</th><th>Cor</th><th class="num">Peso (kg)</th><th>Defeitos</th><th>Observação</th><th>Usuário</th></tr></thead>
+        <tbody id="lRows"></tbody>
+      </table>
+      <div id="lEmpty" class="empty hidden">Nenhum rolo com defeito.</div>
+    </div>
+  </div>
 </main>
 
 <!-- Popover de seleção múltipla de defeitos -->
@@ -124,6 +162,6 @@
 <footer class="footbar hidden" id="footbar"><span id="footText"></span><button id="retryBtn" class="btn hidden" type="button">Enviar agora</button></footer>
 
 <script src="../config.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
