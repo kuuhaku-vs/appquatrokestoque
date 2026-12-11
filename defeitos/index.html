@@ -4,65 +4,109 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-4k-192.png">
 <link rel="apple-touch-icon" href="../icon-4k-apple-180.png">
-<meta name="theme-color" content="#06195a"><title>Defeitos de Malha | Quatro K</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<meta name="theme-color" content="#354a5f"><title>Defeitos de Malha | Quatro K</title>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<header class="top">
-  <div class="brand"><img src="../icon-4k-192.png" alt=""><span><strong>Defeitos de Malha</strong><small>Grupo Quatro K · Protheus</small></span></div>
-  <div class="user"><span id="userName"></span><button id="logoutBtn" class="ghost hidden" type="button">Sair</button></div>
+<!-- Shell bar -->
+<header class="shell">
+  <div class="shell-left">
+    <img class="shell-logo" src="../icon-4k-192.png" alt="">
+    <span class="shell-title">Defeitos de Malha</span>
+    <span class="shell-sub">Grupo Quatro K</span>
+  </div>
+  <div class="shell-right">
+    <span id="syncPill" class="pill hidden"></span>
+    <button id="sheetBtn" class="shell-btn hidden" type="button" title="Planilha Google">⚙<span class="lbl"> Planilha</span></button>
+    <button id="avatar" class="avatar hidden" type="button" title="Sair"></button>
+  </div>
 </header>
 
-<div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
+<div id="msg" class="strip hidden" role="status" aria-live="polite"><span class="strip-ico">i</span><span id="msgText"></span><button type="button" class="strip-x" id="msgClose" aria-label="Fechar">×</button></div>
 
 <!-- LOGIN -->
-<section id="loginView" class="card narrow hidden">
-  <h1>Entrar no Protheus</h1>
-  <p class="muted">Use o mesmo usuário e senha do Protheus (os mesmos do NOVA).</p>
-  <form id="loginForm" autocomplete="on">
-    <label id="apiRow" class="hidden">Endereço do Protheus (REST)<input id="apiUrl" type="url" placeholder="https://…/rest"></label>
-    <label>Usuário<input id="username" autocomplete="username" required></label>
-    <label>Senha<input id="password" type="password" autocomplete="current-password" required></label>
-    <label class="check"><input id="remember" type="checkbox" checked> Mantenha-me conectado (30 dias)</label>
-    <button class="primary" type="submit" id="loginBtn">Entrar</button>
-  </form>
+<section id="loginView" class="login hidden">
+  <div class="login-card">
+    <img src="../icon-4k-192.png" alt="" class="login-logo">
+    <h1>Bem-vindo</h1>
+    <p class="muted">Entre com seu usuário e senha do Protheus.</p>
+    <form id="loginForm" autocomplete="on">
+      <label id="apiRow" class="hidden"><span>Endereço do Protheus (REST)</span><input id="apiUrl" type="url" placeholder="https://…/rest"></label>
+      <label><span>Usuário</span><input id="username" autocomplete="username" required></label>
+      <label><span>Senha</span><input id="password" type="password" autocomplete="current-password" required></label>
+      <label class="check"><input id="remember" type="checkbox" checked> Mantenha-me conectado</label>
+      <button class="btn emph full" type="submit" id="loginBtn">Entrar</button>
+    </form>
+  </div>
 </section>
 
-<!-- CONSULTA -->
+<!-- APP -->
 <main id="appView" class="hidden">
-  <section class="card">
-    <form id="searchForm" class="search">
-      <label>OP<input id="op" inputmode="numeric" autocomplete="off" placeholder="Ex.: 012345" required></label>
-      <label>Partida<input id="partida" autocomplete="off" placeholder="Ex.: 001"></label>
-      <label class="check inline"><input id="onlyWeight" type="checkbox" checked> Só rolos com peso</label>
-      <button class="primary" type="submit" id="searchBtn">Buscar rolos</button>
+  <section class="page-head">
+    <div class="crumbs">Qualidade › Revisão</div>
+    <h1>Indicação de Defeitos</h1>
+    <p class="muted">Informe a OP e a partida para listar os rolos e indicar os defeitos de cada RG.</p>
+  </section>
+
+  <section class="filterbar">
+    <form id="searchForm">
+      <label><span>Ordem de Produção (OP) <i>*</i></span><input id="op" inputmode="numeric" autocomplete="off" placeholder="Ex.: 012345" required></label>
+      <label><span>Partida</span><input id="partida" autocomplete="off" placeholder="Ex.: 001"></label>
+      <label class="check"><input id="onlyWeight" type="checkbox" checked> Só rolos com peso</label>
+      <div class="fb-actions"><button class="btn emph" type="submit" id="searchBtn">Ir</button><button class="btn trans" type="button" id="clearBtn">Limpar</button></div>
     </form>
   </section>
 
-  <section id="resultCard" class="card hidden">
-    <div class="res-head">
-      <div><h2 id="resTitle"></h2><p id="resSub" class="muted"></p></div>
-      <div class="actions">
-        <label class="bulk">Aplicar a todos
-          <select id="bulkDefect"><option value="">—</option></select>
-        </label>
-        <button id="exportBtn" class="ghost" type="button">⬇ Exportar planilha</button>
+  <section id="resultView" class="hidden">
+    <div class="kpis">
+      <div class="kpi"><span>Rolos</span><b id="kRolls">0</b></div>
+      <div class="kpi"><span>Peso total (kg)</span><b id="kWeight">0,00</b></div>
+      <div class="kpi neg"><span>Rolos com defeito</span><b id="kBad">0</b></div>
+      <div class="kpi neg"><span>Peso com defeito (kg)</span><b id="kBadW">0,00</b></div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <div><h2 id="tblTitle">Rolos</h2><span id="tblSub" class="muted small"></span></div>
+        <div class="tb-actions">
+          <button id="bulkBtn" class="btn" type="button">Indicar defeito em todos</button>
+          <button id="exportBtn" class="btn trans" type="button">⬇ Exportar</button>
+        </div>
       </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>RG</th><th class="num">Peso (kg)</th><th>Código do produto</th><th>Cor</th><th>Defeito</th><th>Observação</th></tr></thead>
+      <table class="tbl">
+        <thead><tr><th>RG</th><th class="num">Peso (kg)</th><th>Produto</th><th>Cor</th><th>Defeitos</th><th>Observação</th></tr></thead>
         <tbody id="rows"></tbody>
-        <tfoot><tr><td id="totRolls"></td><td id="totWeight" class="num"></td><td colspan="4" id="totDefects" class="muted"></td></tr></tfoot>
       </table>
+      <div id="empty" class="empty hidden">Nenhum rolo encontrado para essa OP/partida.</div>
     </div>
-    <p class="muted small">Os defeitos ficam salvos neste aparelho automaticamente. Use “Exportar planilha” para mandar para alguém.</p>
   </section>
 </main>
 
-<script src="../config.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<!-- Popover de seleção múltipla de defeitos -->
+<div id="pop" class="pop hidden" role="dialog" aria-label="Defeitos">
+  <div class="pop-head"><b id="popTitle">Defeitos</b><button type="button" class="strip-x" id="popClose" aria-label="Fechar">×</button></div>
+  <div id="popList" class="pop-list"></div>
+  <label id="popOutrosRow" class="pop-outros hidden"><span>Descreva “Outros”</span><input id="popOutros" maxlength="80"></label>
+  <div class="pop-foot"><button type="button" class="btn trans" id="popClear">Limpar</button><button type="button" class="btn emph" id="popOk">OK</button></div>
+</div>
+
+<!-- Diálogo da planilha -->
+<div id="dlg" class="dlg-back hidden">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="dlg-head" id="dlgTitle">Planilha Google</div>
+    <div class="dlg-body">
+      <p class="muted">Todos os defeitos indicados são gravados na planilha (aba <b>Defeitos</b>) e cada alteração fica guardada na aba <b>Histórico</b>.</p>
+      <label id="dlgUrlRow"><span>URL do app da Web (Apps Script)</span><input id="dlgUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label><span>Código da equipe</span><input id="dlgKey" type="password" autocomplete="off"></label>
+      <p id="dlgStatus" class="muted small"></p>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn emph" id="dlgOk">Conectar</button><button type="button" class="btn trans" id="dlgCancel">Fechar</button></div>
+  </div>
+</div>
+
+<footer class="footbar hidden" id="footbar"><span id="footText"></span><button id="retryBtn" class="btn hidden" type="button">Enviar agora</button></footer>
+
+<script src="../config.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
